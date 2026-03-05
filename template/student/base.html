@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Management{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { jakarta: ['Plus Jakarta Sans', 'sans-serif'] },
+                    colors: {
+                        sidebar:  '#1a1f2e',
+                        sidebar2: '#141720',
+                        accent:   '#22c55e',
+                        accent2:  '#16a34a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .sidebar-link.active { background: rgba(34,197,94,0.12); color: #22c55e; font-weight: 600; }
+        .sidebar-link.active .icon { background: rgba(34,197,94,0.15); }
+    </style>
+    {% block extra_style %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+<!-- Top Nav -->
+<nav class="bg-sidebar h-16 px-6 flex items-center justify-between shadow-lg sticky top-0 z-50">
+    <a href="{% url 'student_dashboard' %}" class="flex items-center gap-3 no-underline">
+        <div class="w-9 h-9 bg-accent rounded-xl flex items-center justify-center text-white font-extrabold text-sm">S</div>
+        <span class="text-white font-bold text-base">StudentMgmt</span>
+    </a>
+    <div class="flex items-center gap-3">
+        <!-- User Info -->
+        <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-4 py-2">
+            <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center text-white text-xs font-bold">
+                {{ request.user.first_name|first }}{{ request.user.last_name|first }}
+            </div>
+            <div>
+                <div class="text-white text-sm font-semibold leading-tight">{{ request.user.first_name }} {{ request.user.last_name }}</div>
+                <div class="text-slate-500 text-xs">{{ request.user.role }}</div>
+            </div>
+        </div>
+        <!-- Logout -->
+        <a href="{% url 'logout' %}"
+           class="bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 px-4 py-2 rounded-lg text-xs font-semibold no-underline transition-all">
+            ↩ Logout
+        </a>
+    </div>
+</nav>
+
+<div class="flex flex-1">
+
+    <!-- Sidebar -->
+<aside class="bg-sidebar2 w-56 flex-shrink-0 sticky top-16 h-[calc(100vh-64px)] overflow-y-auto py-6">
+
+    <!-- Main -->
+    <div class="px-3 mb-2">
+        <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-2 mb-2">Main</p>
+        <a href="{% url 'student_dashboard' %}"
+           class="sidebar-link {% block nav_dashboard %}{% endblock %} flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:bg-white/5 hover:text-white text-sm font-medium transition-all mb-1 no-underline">
+            <div class="icon w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-sm flex-shrink-0">🏠</div>
+            Dashboard
+        </a>
+    </div>
+
+    <hr class="border-white/5 mx-3 my-3">
+
+    <!-- Account -->
+    <div class="px-3">
+        <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-2 mb-2">Account</p>
+        <a href="{% url 'student_profile' %}"
+   class="sidebar-link {% block nav_profile %}{% endblock %} flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:bg-white/5 hover:text-white text-sm font-medium transition-all mb-1 no-underline">
+    <div class="icon w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-sm flex-shrink-0">👤</div>
+    My Profile
+</a>
+        <a href="#"
+           class="sidebar-link {% block nav_courses %}{% endblock %} flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:bg-white/5 hover:text-white text-sm font-medium transition-all mb-1 no-underline">
+            <div class="icon w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-sm flex-shrink-0">🛒</div>
+            Purchase Courses
+        </a>
+       
+    </div>
+
+</aside>
+    <!-- Page Content -->
+    <main class="flex-1 p-7 overflow-y-auto">
+
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="mb-4 px-4 py-3 rounded-xl text-sm font-medium
+                    {% if msg.tags == 'success' %} bg-green-50 border border-green-200 text-green-700
+                    {% elif msg.tags == 'error' or msg.tags == 'danger' %} bg-red-50 border border-red-200 text-red-700
+                    {% else %} bg-blue-50 border border-blue-200 text-blue-700 {% endif %}">
+                    {{ msg }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

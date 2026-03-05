@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Registration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { jakarta: ['Plus Jakarta Sans', 'sans-serif'] },
+                    colors: {
+                        sidebar: '#1a1f2e',
+                        accent:  '#22c55e',
+                        accent2: '#16a34a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        input, select, textarea {
+            width: 100%;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            color: #1e293b;
+            border-radius: 9px;
+            font-size: 0.875rem;
+            padding: 10px 13px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: border-color 0.18s, box-shadow 0.18s;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34,197,94,0.12);
+            background: #fff;
+        }
+        input::placeholder { color: #c1ccd8; }
+        input[type="file"] {
+            padding: 8px 10px;
+            color: #64748b;
+        }
+        input[type="file"]::-webkit-file-upload-button {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin-right: 10px;
+        }
+        input[type="file"]::-webkit-file-upload-button:hover { background: #e2e8f0; }
+        input[type="checkbox"] {
+            width: 17px !important;
+            height: 17px !important;
+            flex-shrink: 0;
+            accent-color: #22c55e;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 2px;
+        }
+        .error-text::before { content: '⚠ '; font-size: 0.7rem; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+<!-- Top Nav -->
+<nav class="bg-sidebar sticky top-0 z-50 px-8 flex items-center justify-between shadow-lg" style="height:64px;">
+    <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-accent rounded-xl flex items-center justify-center text-white font-extrabold text-sm flex-shrink-0">S</div>
+        <span class="text-white font-bold text-base tracking-wide">StudentMgmt</span>
+    </div>
+    <div class="flex gap-1">
+        <a href="#" class="text-white text-sm font-medium px-4 py-1.5 border-b-2 border-accent" style="border-radius:0;">Registration</a>
+        <a href="{% url 'login' %}" class="text-slate-400 hover:text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-all no-underline">Login</a>
+    </div>
+    <a href="{% url 'login' %}"
+       class="flex items-center gap-2 text-white text-xs font-medium px-4 py-2 rounded-lg transition-all no-underline"
+       style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);">
+        ↩ Back to Login
+    </a>
+</nav>
+
+<!-- Page Header -->
+<div class="px-8 pt-7 pb-3">
+    <h1 class="text-xl font-bold text-slate-800">🎓 Student Registration</h1>
+    <p class="text-sm text-slate-500 mt-1">Fill in the details below to create your student account</p>
+</div>
+
+<!-- Main Form — full width with px-8 matching original container-fluid px-4 -->
+<div class="flex-1 px-8 pb-8">
+
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="mb-4 px-4 py-3 rounded-xl text-sm font-medium
+                {% if msg.tags == 'success' %}bg-green-50 border border-green-200 text-green-700
+                {% else %}bg-red-50 border border-red-200 text-red-700{% endif %}">
+                {{ msg }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- 3 equal columns — same as Bootstrap col-md-4 -->
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+
+            <!-- Column 1: Personal Information -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow" style="height:100%;">
+                <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                    <div class="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">👤</div>
+                    <span class="text-sm font-bold text-slate-800">Personal Information</span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        First Name <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.first_name.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Last Name <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.last_name.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Email Address <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.email }}
+                    <p class="text-xs text-slate-400 mt-1.5">Use your institutional email address</p>
+                    {% if form.email.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.email.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Age <span class="text-slate-400 normal-case font-normal">(Optional)</span>
+                    </label>
+                    {{ form.age }}
+                </div>
+            </div>
+
+            <!-- Column 2: Student Information -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow" style="height:100%;">
+                <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                    <div class="w-9 h-9 bg-green-50 rounded-xl flex items-center justify-center flex-shrink-0">🎓</div>
+                    <span class="text-sm font-bold text-slate-800">Student Information</span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Reg Number <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.std_reg_no }}
+                    <p class="text-xs text-slate-400 mt-1.5">Your unique student ID</p>
+                    {% if form.std_reg_no.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.std_reg_no.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Department <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.std_dept }}
+                    {% if form.std_dept.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.std_dept.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Year of Admission <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.std_year_of_admission }}
+                    {% if form.std_year_of_admission.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.std_year_of_admission.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Phone Number <span class="text-slate-400 normal-case font-normal">(Optional)</span>
+                    </label>
+                    {{ form.std_phone_no }}
+                </div>
+            </div>
+
+            <!-- Column 3: Security & Terms -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow" style="height:100%;">
+                <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+                    <div class="w-9 h-9 bg-purple-50 rounded-xl flex items-center justify-center flex-shrink-0">🛡</div>
+                    <span class="text-sm font-bold text-slate-800">Security & Terms</span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Profile Picture <span class="text-slate-400 normal-case font-normal">(Optional)</span>
+                    </label>
+                    {{ form.std_pic }}
+                    <p class="text-xs text-slate-400 mt-1.5">Upload a clear passport-size photo (max 2MB, JPG/PNG)</p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Password <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.password1 }}
+                    <p class="text-xs text-slate-400 mt-1.5">Minimum 8 characters with letters and numbers</p>
+                    {% if form.password1.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.password1.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Confirm Password <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.password2.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-start gap-2 mb-5">
+                    {{ form.terms }}
+                    <label class="text-xs text-slate-500 leading-relaxed cursor-pointer">
+                        I agree to the Terms &amp; Conditions and Privacy Policy
+                    </label>
+                    {% if form.terms.errors %}
+                        <p class="error-text text-xs text-red-500 mt-1">{{ form.terms.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit"
+                    class="w-full text-white font-bold py-3.5 rounded-xl text-sm transition-all cursor-pointer border-0"
+                    style="background:#22c55e; box-shadow: 0 4px 14px rgba(34,197,94,0.3);"
+                    onmouseover="this.style.background='#16a34a'; this.style.transform='translateY(-1px)'"
+                    onmouseout="this.style.background='#22c55e'; this.style.transform='translateY(0)'">
+                    ✚ Register as Student
+                </button>
+
+                <p class="text-center text-xs text-slate-400 mt-3">
+                    🛡 Your information is secured and encrypted
+                </p>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

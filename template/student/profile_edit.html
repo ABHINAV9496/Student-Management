@@ -1,0 +1,240 @@
+{% extends 'student/base.html' %}
+{% block title %}Edit Profile - Student Management{% endblock %}
+{% block nav_profile %}active{% endblock %}
+
+{% block content %}
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+    <!-- Left — Profile Preview Card -->
+    <div class="md:col-span-1">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+
+            <!-- Banner -->
+            <div class="h-24 bg-sidebar relative overflow-hidden">
+                <div class="absolute inset-0"
+                     style="background: repeating-linear-gradient(45deg, #22c55e22, #22c55e22 2px, transparent 2px, transparent 12px);">
+                </div>
+            </div>
+
+            <!-- Avatar -->
+            <div class="flex flex-col items-center -mt-12 px-6 pb-6">
+                <div class="relative group cursor-pointer" onclick="document.getElementById('id_std_pic').click()">
+                    {% if student.std_pic %}
+                        <img src="{{ student.std_pic.url }}" id="avatarPreview"
+                             class="w-24 h-24 rounded-full border-4 border-white shadow-md object-cover">
+                    {% else %}
+                        <div id="avatarInitials"
+                             class="w-24 h-24 rounded-full border-4 border-white shadow-md bg-accent flex items-center justify-center text-white text-3xl font-bold">
+                            {{ student.first_name|first }}{{ student.last_name|first }}
+                        </div>
+                        <img id="avatarPreview" src=""
+                             class="w-24 h-24 rounded-full border-4 border-white shadow-md object-cover hidden">
+                    {% endif %}
+                    <!-- Camera Overlay -->
+                    <div class="absolute inset-0 rounded-full bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="text-white text-lg">📷</span>
+                        <span class="text-white text-xs font-semibold mt-0.5">Change</span>
+                    </div>
+                </div>
+
+                <!-- Hidden file input -->
+                <div class="hidden">{{ form.std_pic }}</div>
+
+                <h2 class="text-lg font-bold text-slate-800 mt-3">
+                    {{ student.first_name }} {{ student.last_name }}
+                </h2>
+                <span class="bg-green-50 text-green-700 border border-green-200 text-xs font-bold px-4 py-1 rounded-full mt-1 uppercase tracking-wider">
+                    {{ student.role }}
+                </span>
+
+                <hr class="w-full border-slate-100 my-4">
+
+                <div class="w-full space-y-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Registration Number</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ student.std_reg_no }}</p>
+                    </div>
+                    <hr class="border-slate-100">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Email</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5 break-all">{{ student.email }}</p>
+                    </div>
+                    <hr class="border-slate-100">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Department</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ student.std_dept }}</p>
+                    </div>
+                </div>
+
+                <hr class="w-full border-slate-100 my-4">
+
+                <p class="text-xs text-slate-400 text-center flex items-center gap-1">
+                    📷 Click on avatar to change photo
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right — Edit Form -->
+    <div class="md:col-span-2 space-y-5">
+
+        <!-- Personal Information -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-sidebar px-6 py-4 flex items-center gap-3">
+                <div class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center text-white text-sm flex-shrink-0">👤</div>
+                <h3 class="text-white font-bold text-sm tracking-wide">Edit Personal Information</h3>
+            </div>
+            <div class="p-6 grid grid-cols-2 gap-5">
+
+                <!-- First Name -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        First Name <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text"
+                           name="first_name"
+                           value="{{ form.first_name.value }}"
+                           placeholder="Enter first name"
+                           class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-sm px-4 py-3 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 focus:bg-white transition-all"
+                           required>
+                    {% if form.first_name.errors %}
+                        <p class="text-xs text-red-500 mt-1">{{ form.first_name.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Last Name -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        Last Name <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text"
+                           name="last_name"
+                           value="{{ form.last_name.value }}"
+                           placeholder="Enter last name"
+                           class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-sm px-4 py-3 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 focus:bg-white transition-all"
+                           required>
+                    {% if form.last_name.errors %}
+                        <p class="text-xs text-red-500 mt-1">{{ form.last_name.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Age -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        Age <span class="text-slate-400 normal-case font-normal">(Optional)</span>
+                    </label>
+                    <input type="number"
+                           name="age"
+                           value="{{ form.age.value|default:'' }}"
+                           placeholder="Enter age"
+                           class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-sm px-4 py-3 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 focus:bg-white transition-all">
+                </div>
+
+                <!-- Phone -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        Phone Number <span class="text-slate-400 normal-case font-normal">(Optional)</span>
+                    </label>
+                    <input type="text"
+                           name="std_phone_no"
+                           value="{{ form.std_phone_no.value|default:'' }}"
+                           placeholder="10-digit mobile"
+                           class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-sm px-4 py-3 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 focus:bg-white transition-all">
+                </div>
+
+                <!-- Profile Picture upload (visible) -->
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        Profile Picture <span class="text-slate-400 normal-case font-normal">(Optional)</span>
+                    </label>
+                    <label for="id_std_pic"
+                           class="flex items-center gap-3 w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:bg-slate-100 transition-all">
+                        <span class="bg-accent text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex-shrink-0">📷 Browse</span>
+                        <span class="text-slate-400 text-sm" id="fileLabel">No file selected</span>
+                    </label>
+                    <p class="text-xs text-slate-400 mt-1.5">JPG/PNG only, max 2MB. Or click on your avatar.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Academic Info (Read Only) -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-accent px-6 py-4 flex items-center gap-3">
+                <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center text-white text-sm flex-shrink-0">🎓</div>
+                <h3 class="text-white font-bold text-sm tracking-wide">Academic Information</h3>
+                <span class="ml-auto text-white/60 text-xs font-medium">Read only</span>
+            </div>
+            <div class="p-6 grid grid-cols-2 gap-5">
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Registration Number</p>
+                    <p class="text-base font-bold text-slate-800">{{ student.std_reg_no }}</p>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Department</p>
+                    <p class="text-base font-bold text-slate-800">{{ student.std_dept }}</p>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Year of Admission</p>
+                    <p class="text-base font-bold text-slate-800">{{ student.std_year_of_admission }}</p>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Email</p>
+                    <p class="text-base font-bold text-slate-800">{{ student.email }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-3">
+            <button type="submit"
+                class="flex-1 text-white font-bold py-3.5 rounded-xl text-sm transition-all cursor-pointer border-0"
+                style="background:#22c55e; box-shadow:0 4px 14px rgba(34,197,94,0.3);"
+                onmouseover="this.style.background='#16a34a'"
+                onmouseout="this.style.background='#22c55e'">
+                💾 Save Changes
+            </button>
+            <a href="{% url 'student_profile' %}"
+               class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 rounded-xl text-sm transition-all text-center no-underline flex items-center justify-center">
+                ✕ Cancel
+            </a>
+        </div>
+
+    </div>
+</div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const fileInput = document.getElementById('id_std_pic');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const avatarInitials = document.getElementById('avatarInitials');
+    const fileLabel = document.getElementById('fileLabel');
+
+    if (fileInput) {
+        fileInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (file) {
+                // Update label
+                if (fileLabel) fileLabel.textContent = file.name;
+
+                // Preview avatar
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    if (avatarPreview) {
+                        avatarPreview.src = e.target.result;
+                        avatarPreview.classList.remove('hidden');
+                    }
+                    if (avatarInitials) {
+                        avatarInitials.classList.add('hidden');
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+{% endblock %}
