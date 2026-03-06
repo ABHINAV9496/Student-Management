@@ -6,71 +6,46 @@ from .models import Student
 class StudentRegistrationForm(UserCreationForm):
 
     first_name = forms.CharField(
-        max_length=30,
-        required=True,
-        widget=forms.TextInput(attrs={'class': 'form-control'})
+        max_length=30, required=True,
+        widget=forms.TextInput(attrs={'placeholder': 'Enter first name'})
     )
     last_name = forms.CharField(
-        max_length=150,
-        required=True,
-        widget=forms.TextInput(attrs={'class': 'form-control'})
+        max_length=150, required=True,
+        widget=forms.TextInput(attrs={'placeholder': 'Enter last name'})
     )
     email = forms.EmailField(
         required=True,
-        widget=forms.EmailInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'Use your institutional email address'
-        })
+        widget=forms.EmailInput(attrs={'placeholder': 'Use your institutional email address'})
     )
     age = forms.IntegerField(
         required=False,
-        widget=forms.NumberInput(attrs={'class': 'form-control'})
+        widget=forms.NumberInput(attrs={'placeholder': 'Enter age'})
     )
     std_reg_no = forms.CharField(
-        max_length=12,
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'Your unique student ID'
-        })
+        max_length=12, required=True,
+        widget=forms.TextInput(attrs={'placeholder': 'Your unique student ID'})
     )
-
-    # ✅ FIX: Load departments dynamically from DB, not from a constant
     std_dept = forms.ModelChoiceField(
-        queryset=None,                          # set in __init__
-        empty_label='----------',
+        queryset=None,
+        empty_label='-- Select Department --',
         required=False,
-        widget=forms.Select(attrs={'class': 'form-control'})
     )
-
     std_year_of_admission = forms.IntegerField(
-        widget=forms.NumberInput(attrs={'class': 'form-control'})
+        widget=forms.NumberInput()
     )
     std_phone_no = forms.CharField(
-        max_length=10,
-        required=False,
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': '10-digit mobile'
-        })
+        max_length=15, required=False,
+        widget=forms.TextInput(attrs={'placeholder': '10-digit mobile'})
     )
-    std_pic = forms.ImageField(
-        required=False,
-        widget=forms.FileInput(attrs={'class': 'form-control'})
-    )
+    std_pic  = forms.ImageField(required=False)
+    terms    = forms.BooleanField(required=True)
     password1 = forms.CharField(
         label='Password',
-        widget=forms.PasswordInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'Minimum 8 characters with letters and numbers'
-        })
+        widget=forms.PasswordInput(attrs={'placeholder': 'Minimum 8 characters'})
     )
     password2 = forms.CharField(
         label='Confirm Password',
-        widget=forms.PasswordInput(attrs={'class': 'form-control'})
-    )
-    terms = forms.BooleanField(
-        required=True,
-        label='I agree to the Terms & Conditions and Privacy Policy'
+        widget=forms.PasswordInput(attrs={'placeholder': 'Repeat password'})
     )
 
     class Meta:
@@ -83,25 +58,23 @@ class StudentRegistrationForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # ✅ Import here to avoid circular imports
         from principal.models import Department
         self.fields['std_dept'].queryset = Department.objects.all()
-
-        # Set default year
         from datetime import date
         self.fields['std_year_of_admission'].initial = date.today().year
 
     def save(self, commit=True):
-        user = super().save(commit=False)
-        # Use reg_number as username (required by AbstractUser)
-        user.username = self.cleaned_data['std_reg_no']
+        user          = super().save(commit=False)
+        user.username = self.cleaned_data['std_reg_no']  # username = reg_no
         user.email    = self.cleaned_data['email']
-        user.age      = self.cleaned_data.get('age')
-        user.role     = 'STUDENT'
+        user.std_age  = self.cleaned_data.get('age')
+        user.role     = 'STUDENT'                        # always STUDENT
         if commit:
             user.save()
+            self.save_m2m()
         return user
-    
+
+
 class StudentProfileEditForm(forms.ModelForm):
     first_name = forms.CharField(
         max_length=30,
@@ -112,7 +85,7 @@ class StudentProfileEditForm(forms.ModelForm):
         widget=forms.TextInput(attrs={'placeholder': 'Enter last name'})
     )
     std_phone_no = forms.CharField(
-        max_length=10, required=False,
+        max_length=15, required=False,
         widget=forms.TextInput(attrs={'placeholder': '10-digit mobile'})
     )
     age = forms.IntegerField(
@@ -126,8 +99,8 @@ class StudentProfileEditForm(forms.ModelForm):
         fields = ['first_name', 'last_name', 'std_phone_no', 'age', 'std_pic']
 
     def save(self, commit=True):
-        user = super().save(commit=False)
+        user         = super().save(commit=False)
         user.std_age = self.cleaned_data.get('age')
         if commit:
             user.save()
-        return user    
+        return user

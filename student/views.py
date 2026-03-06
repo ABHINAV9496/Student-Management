@@ -2,9 +2,13 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from .forms import StudentRegistrationForm
+from principal.models import AddOnCourse
+from .models import StudentCourse
 
 
+# ── Register ─────────────────────────────────────────────────────────────────
 def student_register(request):
     if request.user.is_authenticated:
         return redirect('student_dashboard')
@@ -21,13 +25,14 @@ def student_register(request):
     return render(request, 'student/register.html', {'form': form})
 
 
+# ── Login ─────────────────────────────────────────────────────────────────────
 def student_login(request):
     if request.user.is_authenticated:
         return redirect('student_dashboard')
     if request.method == 'POST':
         email    = request.POST.get('email')
         password = request.POST.get('password')
-        user = authenticate(request, email=email, password=password)
+        user     = authenticate(request, email=email, password=password)
         if user is not None:
             login(request, user)
             messages.success(request, f'Welcome back, {user.first_name}!')
@@ -39,25 +44,26 @@ def student_login(request):
     return render(request, 'student/login.html')
 
 
+# ── Logout ────────────────────────────────────────────────────────────────────
 def student_logout(request):
     logout(request)
     messages.success(request, 'You have been logged out.')
     return redirect('login')
 
 
+# ── Dashboard ─────────────────────────────────────────────────────────────────
 @login_required(login_url='login')
 def student_dashboard(request):
     return render(request, 'student/dashboard.html', {'student': request.user})
 
+
+# ── Profile ───────────────────────────────────────────────────────────────────
 @login_required(login_url='login')
 def student_profile(request):
     return render(request, 'student/profile.html', {'student': request.user})
 
-@login_required(login_url='login')
-def student_profile(request):
-    return render(request, 'student/profile.html', {'student': request.user})
 
-
+# ── Profile Edit ──────────────────────────────────────────────────────────────
 @login_required(login_url='login')
 def student_profile_edit(request):
     from .forms import StudentProfileEditForm
@@ -72,8 +78,78 @@ def student_profile_edit(request):
         else:
             messages.error(request, 'Please correct the errors below.')
     else:
-        # Pre-fill age from std_age field
         initial = {'age': student.std_age}
-        form = StudentProfileEditForm(instance=student, initial=initial)
+        form    = StudentProfileEditForm(instance=student, initial=initial)
 
-    return render(request, 'student/profile_edit.html', {'form': form, 'student': student})
+    return render(request, 'student/profile_edit.html', {
+        'form':    form,
+        'student': student
+    })
+
+
+# ── Purchase Courses ──────────────────────────────────────────────────────────
+@login_required(login_url='login')
+def purchase_courses(request):
+    student = request.user
+
+    if request.method == 'POST':
+        course_ids = request.POST.getlist('course_ids')
+        purchased  = 0
+        for course_id in course_ids:
+            try:
+                course     = AddOnCourse.objects.get(id=course_id)
+                obj, created = StudentCourse.objects.get_or_create(
+                    student=student,
+                    course=course,
+                    defaults={'status': 'PENDING'}
+                )
+                if created:
+                    purchased += 1
+            except AddOnCourse.DoesNotExist:
+                pass
+        if purchased > 0:
+            messages.success(request, f'{purchased} course(s) submitted for approval!')
+        else:
+            messages.info(request, 'You have already requested these courses.')
+        return redirect('purchase_courses')
+
+    # Search
+    search  = request.GET.get('search', '')
+    courses = AddOnCourse.objects.select_related('department').all()
+    if search:
+        courses = (
+            courses.filter(course_name__icontains=search) |
+            courses.filter(course_code__icontains=search)
+        )
+
+    # Pagination
+    paginator   = Paginator(courses, 5)
+    page_number = request.GET.get('page', 1)
+    page_obj    = paginator.get_page(page_number)
+
+    # Course status sets
+    my_courses    = StudentCourse.objects.filter(student=student)
+    approved_ids  = set(my_courses.filter(status='APPROVED').values_list('course_id', flat=True))
+    pending_ids   = set(my_courses.filter(status='PENDING').values_list('course_id', flat=True))
+    rejected_ids  = set(my_courses.filter(status='REJECTED').values_list('course_id', flat=True))
+    purchased_ids = approved_ids | pending_ids | rejected_ids
+
+    # Stats
+    total_price = sum(
+        sc.course.price
+        for sc in my_courses.filter(status='APPROVED').select_related('course')
+    )
+    selected_count = my_courses.count()
+    total_courses  = courses.count()
+
+    return render(request, 'student/purchase_courses.html', {
+        'page_obj':       page_obj,
+        'search':         search,
+        'approved_ids':   approved_ids,
+        'pending_ids':    pending_ids,
+        'rejected_ids':   rejected_ids,
+        'purchased_ids':  purchased_ids,
+        'total_price':    total_price,
+        'selected_count': selected_count,
+        'total_courses':  total_courses,
+    })

@@ -80,11 +80,11 @@
     <div class="icon w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-sm flex-shrink-0">👤</div>
     My Profile
 </a>
-        <a href="#"
-           class="sidebar-link {% block nav_courses %}{% endblock %} flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:bg-white/5 hover:text-white text-sm font-medium transition-all mb-1 no-underline">
-            <div class="icon w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-sm flex-shrink-0">🛒</div>
-            Purchase Courses
-        </a>
+      <a href="{% url 'purchase_courses' %}"
+   class="sidebar-link {% block nav_courses %}{% endblock %} flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-500 hover:bg-white/5 hover:text-white text-sm font-medium transition-all mb-1 no-underline">
+    <div class="icon w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-sm flex-shrink-0">🛒</div>
+    Purchase Courses
+</a>
        
     </div>
 

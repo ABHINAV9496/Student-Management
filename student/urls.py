@@ -9,5 +9,6 @@ urlpatterns = [
     path('registration/', views.student_register, name='student_register'),
     path('dashboard/', views.student_dashboard, name='student_dashboard'), 
     path('profile/', views.student_profile, name='student_profile'),
-    path('profile/edit/', views.student_profile_edit, name='student_profile_edit'),  # ✅ add this
+    path('profile/edit/', views.student_profile_edit, name='student_profile_edit'), 
+    path('purchase-courses/', views.purchase_courses, name='purchase_courses'), # ✅ add this
 ]
