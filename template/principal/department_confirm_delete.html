@@ -1,0 +1,25 @@
+{% extends 'principal/base.html' %}
+{% block title %}Delete Department{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 text-center">
+        <p class="text-5xl mb-4">⚠️</p>
+        <h2 class="text-xl font-extrabold text-slate-800 mb-2">Delete Department?</h2>
+        <p class="text-slate-500 text-sm mb-6">
+            Are you sure you want to delete <strong>{{ department.dept_name }}</strong>? This cannot be undone.
+        </p>
+        <form method="POST" class="flex gap-3">
+            {% csrf_token %}
+            <button type="submit"
+                class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl text-sm cursor-pointer border-0">
+                Yes, Delete
+            </button>
+            <a href="{% url 'department_list' %}"
+               class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm no-underline flex items-center justify-center">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

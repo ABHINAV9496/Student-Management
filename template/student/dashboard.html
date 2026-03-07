@@ -8,21 +8,63 @@
 <div class="bg-sidebar rounded-2xl p-6 flex items-center justify-between mb-6 relative overflow-hidden">
     <div class="absolute right-6 text-8xl opacity-5 select-none">🎓</div>
     <div>
-        <h5 class="text-white text-xl font-bold mb-1">Hello, {{ student.first_name }} 👋</h5>
-        <p class="text-slate-500 text-sm">Welcome back! Here's your academic overview.</p>
+        <h5 class="text-white text-xl font-bold mb-1">Welcome, {{ student.first_name }}! 👋</h5>
+        <p class="text-slate-500 text-sm">Track your courses and learning progress.</p>
     </div>
-    <span class="bg-green-500/15 border border-green-500/25 text-accent text-xs font-semibold px-4 py-2 rounded-full">
-        {{ student.role }}
-    </span>
+    <div class="text-right">
+        <p class="text-3xl font-extrabold text-white">{{ approved_count }}</p>
+        <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Approved Courses</p>
+    </div>
 </div>
 
-<!-- Stat Cards -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- Stats Row -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+    <!-- Approved -->
+    <div class="bg-white border border-slate-200 border-l-4 border-l-green-500 rounded-2xl p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-lg flex-shrink-0">✅</div>
+            <span class="text-xs text-slate-500 font-semibold uppercase tracking-wide">Approved Courses</span>
+        </div>
+        <p class="text-3xl font-extrabold text-green-600">{{ approved_count }}</p>
+    </div>
+
+    <!-- Pending -->
+    <div class="bg-white border border-slate-200 border-l-4 border-l-amber-400 rounded-2xl p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-lg flex-shrink-0">⏳</div>
+            <span class="text-xs text-slate-500 font-semibold uppercase tracking-wide">Pending Approval</span>
+        </div>
+        <p class="text-3xl font-extrabold text-amber-500">{{ pending_count }}</p>
+    </div>
+
+    <!-- Rejected -->
+    <div class="bg-white border border-slate-200 border-l-4 border-l-red-400 rounded-2xl p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center text-lg flex-shrink-0">❌</div>
+            <span class="text-xs text-slate-500 font-semibold uppercase tracking-wide">Rejected</span>
+        </div>
+        <p class="text-3xl font-extrabold text-red-500">{{ rejected_count }}</p>
+    </div>
+
+    <!-- Total Spent -->
+    <div class="bg-white border border-slate-200 border-l-4 border-l-blue-500 rounded-2xl p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-lg flex-shrink-0">💰</div>
+            <span class="text-xs text-slate-500 font-semibold uppercase tracking-wide">Total Spent</span>
+        </div>
+        <p class="text-3xl font-extrabold text-blue-600">₹{{ total_spent }}</p>
+    </div>
+
+</div>
+
+<!-- Info Cards Row -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
 
     <div class="bg-white border border-slate-200 border-l-4 border-l-green-500 rounded-2xl p-5 flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
         <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center text-xl flex-shrink-0">🎓</div>
         <div>
-            <div class="text-lg font-bold text-slate-800 leading-tight">{{ student.std_dept }}</div>
+            <div class="text-sm font-bold text-slate-800 leading-tight">{{ student.std_dept|default:"—" }}</div>
             <div class="text-xs text-slate-500 font-medium uppercase tracking-wide mt-1">Department</div>
         </div>
     </div>
@@ -30,87 +72,143 @@
     <div class="bg-white border border-slate-200 border-l-4 border-l-blue-500 rounded-2xl p-5 flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
         <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-xl flex-shrink-0">📅</div>
         <div>
-            <div class="text-lg font-bold text-slate-800 leading-tight">{{ student.std_year_of_admission }}</div>
+            <div class="text-sm font-bold text-slate-800 leading-tight">{{ student.std_year_of_admission }}</div>
             <div class="text-xs text-slate-500 font-medium uppercase tracking-wide mt-1">Year of Admission</div>
-        </div>
-    </div>
-
-    <div class="bg-white border border-slate-200 border-l-4 border-l-amber-500 rounded-2xl p-5 flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-        <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-xl flex-shrink-0">📚</div>
-        <div>
-            <div class="text-lg font-bold text-slate-800 leading-tight">{{ student.purchased_courses.count }}</div>
-            <div class="text-xs text-slate-500 font-medium uppercase tracking-wide mt-1">Enrolled Courses</div>
         </div>
     </div>
 
     <div class="bg-white border border-slate-200 border-l-4 border-l-purple-500 rounded-2xl p-5 flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
         <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-xl flex-shrink-0">🪪</div>
         <div>
-            <div class="text-lg font-bold text-slate-800 leading-tight">{{ student.std_reg_no }}</div>
+            <div class="text-sm font-bold text-slate-800 leading-tight">{{ student.std_reg_no|default:"—" }}</div>
             <div class="text-xs text-slate-500 font-medium uppercase tracking-wide mt-1">Reg Number</div>
+        </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 border-l-4 border-l-amber-500 rounded-2xl p-5 flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+        <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-xl flex-shrink-0">📱</div>
+        <div>
+            <div class="text-sm font-bold text-slate-800 leading-tight">{{ student.std_phone_no|default:"—" }}</div>
+            <div class="text-xs text-slate-500 font-medium uppercase tracking-wide mt-1">Phone</div>
         </div>
     </div>
 
 </div>
 
-<!-- Info Cards -->
+<!-- Approved Courses Table -->
+<div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-6">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);">
+        <div class="flex items-center gap-2">
+            <span class="text-green-600 text-lg">✅</span>
+            <h2 class="text-sm font-extrabold text-slate-800">My Approved Courses</h2>
+        </div>
+        <span class="bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+            {{ approved_count }} course{{ approved_count|pluralize }}
+        </span>
+    </div>
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-100 bg-slate-50">
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Course Code</th>
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Course Name</th>
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Department</th>
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Price</th>
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Approved On</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in approved_courses %}
+            <tr class="border-b border-slate-50 hover:bg-green-50/30 transition-colors">
+                <td class="px-6 py-4">
+                    <span class="bg-blue-50 text-blue-600 border border-blue-100 text-xs font-bold px-2 py-1 rounded-lg">
+                        {{ purchase.course.course_code|default:"—" }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-sm font-semibold text-slate-800">{{ purchase.course.course_name }}</td>
+                <td class="px-6 py-4">
+                    {% if purchase.course.department %}
+                        <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded-lg">
+                            {{ purchase.course.department.dept_name|upper }}
+                        </span>
+                    {% else %}
+                        <span class="text-slate-400 text-xs">—</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 text-sm font-extrabold text-green-600">₹{{ purchase.course.price }}</td>
+                <td class="px-6 py-4 text-xs text-slate-400 font-medium">
+                    {{ purchase.approved_at|date:"d M Y"|default:"—" }}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-6 py-10 text-center">
+                    <p class="text-3xl mb-2">📭</p>
+                    <p class="text-slate-500 font-semibold text-sm">No approved courses yet</p>
+                    <a href="{% url 'purchase_courses' %}"
+                       class="inline-block mt-2 text-xs text-green-600 font-bold no-underline hover:underline">
+                        Browse courses →
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pending + Rejected Row -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-    <!-- Personal Details -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-        <div class="flex items-center gap-2 text-sm font-bold text-slate-800 pb-3 mb-3 border-b border-slate-100">
-            👤 Personal Details
+    <!-- Pending -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);">
+            <div class="flex items-center gap-2">
+                <span class="text-amber-500 text-lg">⏳</span>
+                <h2 class="text-sm font-extrabold text-slate-800">Pending Approval</h2>
+            </div>
+            <span class="bg-amber-400 text-white text-xs font-bold px-3 py-1 rounded-full">{{ pending_count }}</span>
         </div>
-        <div class="space-y-0">
-            <div class="flex justify-between items-center py-3 border-b border-slate-50 text-sm">
-                <span class="text-slate-500 font-medium">Full Name</span>
-                <span class="text-slate-800 font-semibold">{{ student.first_name }} {{ student.last_name }}</span>
+        <div class="divide-y divide-slate-50">
+            {% for purchase in pending_courses %}
+            <div class="flex items-center gap-3 px-5 py-3 hover:bg-amber-50/30 transition-colors">
+                <span class="w-2 h-2 bg-amber-400 rounded-full flex-shrink-0"></span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold text-slate-800 truncate">{{ purchase.course.course_name }}</p>
+                    <p class="text-xs text-slate-400">{{ purchase.purchased_at|date:"d M Y" }}</p>
+                </div>
+                <span class="text-sm font-bold text-amber-600 flex-shrink-0">₹{{ purchase.course.price }}</span>
             </div>
-            <div class="flex justify-between items-center py-3 border-b border-slate-50 text-sm">
-                <span class="text-slate-500 font-medium">Email</span>
-                <span class="text-slate-800 font-semibold">{{ student.email }}</span>
+            {% empty %}
+            <div class="px-5 py-8 text-center">
+                <p class="text-slate-400 text-sm">No pending requests</p>
             </div>
-            <div class="flex justify-between items-center py-3 border-b border-slate-50 text-sm">
-                <span class="text-slate-500 font-medium">Phone</span>
-                <span class="text-slate-800 font-semibold">{{ student.std_phone_no|default:"Not provided" }}</span>
-            </div>
-            <div class="flex justify-between items-center py-3 border-b border-slate-50 text-sm">
-                <span class="text-slate-500 font-medium">Age</span>
-                <span class="text-slate-800 font-semibold">{{ student.std_age|default:"Not provided" }}</span>
-            </div>
-            <div class="flex justify-between items-center py-3 text-sm">
-                <span class="text-slate-500 font-medium">Role</span>
-                <span class="bg-green-50 text-green-700 border border-green-200 text-xs font-semibold px-3 py-1 rounded-full">{{ student.role }}</span>
-            </div>
+            {% endfor %}
         </div>
     </div>
 
-    <!-- Academic Details -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-        <div class="flex items-center gap-2 text-sm font-bold text-slate-800 pb-3 mb-3 border-b border-slate-100">
-            🎓 Academic Details
+    <!-- Rejected -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100" style="background:linear-gradient(135deg,#fff1f2,#ffe4e6);">
+            <div class="flex items-center gap-2">
+                <span class="text-red-500 text-lg">❌</span>
+                <h2 class="text-sm font-extrabold text-slate-800">Rejected Courses</h2>
+            </div>
+            <span class="bg-red-400 text-white text-xs font-bold px-3 py-1 rounded-full">{{ rejected_count }}</span>
         </div>
-        <div class="space-y-0">
-            <div class="flex justify-between items-center py-3 border-b border-slate-50 text-sm">
-                <span class="text-slate-500 font-medium">Reg Number</span>
-                <span class="text-slate-800 font-semibold">{{ student.std_reg_no }}</span>
+        <div class="divide-y divide-slate-50">
+            {% for purchase in rejected_courses %}
+            <div class="flex items-center gap-3 px-5 py-3 hover:bg-red-50/30 transition-colors">
+                <span class="w-2 h-2 bg-red-400 rounded-full flex-shrink-0"></span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold text-slate-800 truncate">{{ purchase.course.course_name }}</p>
+                    <p class="text-xs text-slate-400">{{ purchase.purchased_at|date:"d M Y" }}</p>
+                </div>
+                <span class="text-sm font-bold text-red-500 flex-shrink-0">₹{{ purchase.course.price }}</span>
             </div>
-            <div class="flex justify-between items-center py-3 border-b border-slate-50 text-sm">
-                <span class="text-slate-500 font-medium">Department</span>
-                <span class="text-slate-800 font-semibold">{{ student.std_dept }}</span>
+            {% empty %}
+            <div class="px-5 py-8 text-center">
+                <p class="text-slate-400 text-sm">No rejected courses</p>
             </div>
-            <div class="flex justify-between items-center py-3 border-b border-slate-50 text-sm">
-                <span class="text-slate-500 font-medium">Year of Admission</span>
-                <span class="text-slate-800 font-semibold">{{ student.std_year_of_admission }}</span>
-            </div>
-            <div class="flex justify-between items-center py-3 border-b border-slate-50 text-sm">
-                <span class="text-slate-500 font-medium">Courses Enrolled</span>
-                <span class="text-slate-800 font-semibold">{{ student.purchased_courses.count }}</span>
-            </div>
-            <div class="flex justify-between items-center py-3 text-sm">
-                <span class="text-slate-500 font-medium">Account Status</span>
-                <span class="text-green-500 font-semibold">● Active</span>
-            </div>
+            {% endfor %}
         </div>
     </div>
 

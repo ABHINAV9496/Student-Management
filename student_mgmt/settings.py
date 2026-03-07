@@ -96,6 +96,10 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',  # ✅ keep this for admin login
 ]
 
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/dashboard/'
+LOGOUT_REDIRECT_URL = '/login/'
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -132,3 +136,13 @@ STATIC_URL = 'static/'
 import os
 MEDIA_URL  = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# ── Email Configuration ───────────────────────────────────────────────────────
+EMAIL_BACKEND       = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST          = 'smtp.gmail.com'
+EMAIL_PORT          = 587
+EMAIL_USE_TLS       = True
+EMAIL_HOST_USER     = 'abhinavramesh74@gmail.com'        # ✅ replace with your Gmail
+EMAIL_HOST_PASSWORD = 'qmck hwsd xnuc tdpk'          # ✅ replace with App Password
+DEFAULT_FROM_EMAIL  = 'abhinavramesh74@gmail.com'
+PRINCIPAL_EMAIL     = 'abhinavramesh74@gmail.com'         # ✅ principal notification email

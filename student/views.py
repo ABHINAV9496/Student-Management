@@ -1,21 +1,38 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from functools import wraps
 from .forms import StudentRegistrationForm
 from principal.models import AddOnCourse
 from .models import StudentCourse
+from .email_utils import send_welcome_email, send_principal_notification
 
 
-# ── Register ─────────────────────────────────────────────────────────────────
+# ── Custom Decorators ─────────────────────────────────────────────────────────
+def student_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login')
+        if request.user.is_superuser or request.user.role == 'PRINCIPAL':
+            return redirect('principal_dashboard')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+
+# ── Register ──────────────────────────────────────────────────────────────────
 def student_register(request):
     if request.user.is_authenticated:
+        if request.user.is_superuser or request.user.role == 'PRINCIPAL':
+            return redirect('principal_dashboard')
         return redirect('student_dashboard')
     if request.method == 'POST':
         form = StudentRegistrationForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            user = form.save(commit=False)
+            user.role = 'STUDENT'
+            user.save()
             messages.success(request, 'Account created! Please log in.')
             return redirect('login')
         else:
@@ -28,7 +45,10 @@ def student_register(request):
 # ── Login ─────────────────────────────────────────────────────────────────────
 def student_login(request):
     if request.user.is_authenticated:
+        if request.user.is_superuser or request.user.role == 'PRINCIPAL':
+            return redirect('principal_dashboard')
         return redirect('student_dashboard')
+
     if request.method == 'POST':
         email    = request.POST.get('email')
         password = request.POST.get('password')
@@ -36,7 +56,7 @@ def student_login(request):
         if user is not None:
             login(request, user)
             messages.success(request, f'Welcome back, {user.first_name}!')
-            if user.role == 'PRINCIPAL':
+            if user.is_superuser or user.role == 'PRINCIPAL':
                 return redirect('principal_dashboard')
             return redirect('student_dashboard')
         else:
@@ -52,19 +72,41 @@ def student_logout(request):
 
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
-@login_required(login_url='login')
+@student_required
 def student_dashboard(request):
-    return render(request, 'student/dashboard.html', {'student': request.user})
+    student = request.user
+
+    my_courses       = StudentCourse.objects.filter(student=student).select_related('course', 'course__department')
+    approved_courses = my_courses.filter(status='APPROVED')
+    pending_courses  = my_courses.filter(status='PENDING')
+    rejected_courses = my_courses.filter(status='REJECTED')
+
+    approved_count = approved_courses.count()
+    pending_count  = pending_courses.count()
+    rejected_count = rejected_courses.count()
+
+    total_spent = sum(sc.course.price for sc in approved_courses)
+
+    return render(request, 'student/dashboard.html', {
+        'student':          student,
+        'approved_courses': approved_courses,
+        'pending_courses':  pending_courses,
+        'rejected_courses': rejected_courses,
+        'approved_count':   approved_count,
+        'pending_count':    pending_count,
+        'rejected_count':   rejected_count,
+        'total_spent':      total_spent,
+    })
 
 
 # ── Profile ───────────────────────────────────────────────────────────────────
-@login_required(login_url='login')
+@student_required
 def student_profile(request):
     return render(request, 'student/profile.html', {'student': request.user})
 
 
 # ── Profile Edit ──────────────────────────────────────────────────────────────
-@login_required(login_url='login')
+@student_required
 def student_profile_edit(request):
     from .forms import StudentProfileEditForm
     student = request.user
@@ -88,7 +130,7 @@ def student_profile_edit(request):
 
 
 # ── Purchase Courses ──────────────────────────────────────────────────────────
-@login_required(login_url='login')
+@student_required
 def purchase_courses(request):
     student = request.user
 
@@ -97,7 +139,7 @@ def purchase_courses(request):
         purchased  = 0
         for course_id in course_ids:
             try:
-                course     = AddOnCourse.objects.get(id=course_id)
+                course       = AddOnCourse.objects.get(id=course_id)
                 obj, created = StudentCourse.objects.get_or_create(
                     student=student,
                     course=course,
@@ -113,7 +155,6 @@ def purchase_courses(request):
             messages.info(request, 'You have already requested these courses.')
         return redirect('purchase_courses')
 
-    # Search
     search  = request.GET.get('search', '')
     courses = AddOnCourse.objects.select_related('department').all()
     if search:
@@ -122,19 +163,16 @@ def purchase_courses(request):
             courses.filter(course_code__icontains=search)
         )
 
-    # Pagination
     paginator   = Paginator(courses, 5)
     page_number = request.GET.get('page', 1)
     page_obj    = paginator.get_page(page_number)
 
-    # Course status sets
     my_courses    = StudentCourse.objects.filter(student=student)
     approved_ids  = set(my_courses.filter(status='APPROVED').values_list('course_id', flat=True))
     pending_ids   = set(my_courses.filter(status='PENDING').values_list('course_id', flat=True))
     rejected_ids  = set(my_courses.filter(status='REJECTED').values_list('course_id', flat=True))
     purchased_ids = approved_ids | pending_ids | rejected_ids
 
-    # Stats
     total_price = sum(
         sc.course.price
         for sc in my_courses.filter(status='APPROVED').select_related('course')
@@ -153,3 +191,24 @@ def purchase_courses(request):
         'selected_count': selected_count,
         'total_courses':  total_courses,
     })
+
+def student_register(request):
+    if request.user.is_authenticated:
+        if request.user.is_superuser or request.user.role == 'PRINCIPAL':
+            return redirect('principal_dashboard')
+        return redirect('student_dashboard')
+    if request.method == 'POST':
+        form = StudentRegistrationForm(request.POST, request.FILES)
+        if form.is_valid():
+            user      = form.save(commit=False)
+            user.role = 'STUDENT'
+            user.save()
+            send_welcome_email(user)           # ✅ email to student
+            send_principal_notification(user)  # ✅ email to principal
+            messages.success(request, '🎉 Account created! A welcome email has been sent to your inbox.')
+            return redirect('login')
+        else:
+            messages.error(request, 'Please correct the errors below.')
+    else:
+        form = StudentRegistrationForm()
+    return render(request, 'student/register.html', {'form': form})

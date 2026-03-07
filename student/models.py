@@ -12,7 +12,6 @@ class Student(AbstractUser):
     USER_ROLES = (
         ('STUDENT',   'Student'),
         ('PRINCIPAL', 'Principal'),
-        ('ADMIN',     'Admin'),       # ✅ added
     )
 
     role = models.CharField(
@@ -74,11 +73,9 @@ class Student(AbstractUser):
         return self.role == 'PRINCIPAL'
 
     def save(self, *args, **kwargs):
-        # ✅ Auto set role to ADMIN for superusers
         if self.is_superuser:
-            self.role = 'ADMIN'
+            self.role = 'PRINCIPAL'  # ✅ superuser = PRINCIPAL not ADMIN
         super().save(*args, **kwargs)
-
 
 class StudentCourse(models.Model):
 

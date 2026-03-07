@@ -1,0 +1,65 @@
+{% extends 'principal/base.html' %}
+{% block title %}Manage Courses{% endblock %}
+{% block nav_courses %}nav-active{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-extrabold text-slate-800">Manage Courses</h1>
+        <p class="text-slate-500 text-sm mt-1">{{ courses.count }} total courses</p>
+    </div>
+    <a href="{% url 'course_add' %}"
+       class="bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl no-underline transition-all">
+        ＋ Add Course
+    </a>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="border-b border-slate-100 bg-slate-50">
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Course</th>
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Code</th>
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Department</th>
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Price</th>
+                <th class="text-left px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr class="border-b border-slate-50 hover:bg-slate-50 transition-colors">
+                <td class="px-6 py-4">
+                    <p class="text-sm font-bold text-slate-800">{{ course.course_name }}</p>
+                    {% if course.description %}
+                        <p class="text-xs text-slate-400 mt-0.5">{{ course.description|truncatewords:10 }}</p>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                    <span class="bg-blue-50 text-blue-600 border border-blue-100 text-xs font-bold px-2 py-1 rounded-lg">
+                        {{ course.course_code|default:"—" }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-600">{{ course.department.dept_name|default:"—" }}</td>
+                <td class="px-6 py-4 text-sm font-bold text-green-600">₹{{ course.price }}</td>
+                <td class="px-6 py-4">
+                    <div class="flex gap-2">
+                        <a href="{% url 'course_edit' course.pk %}"
+                           class="bg-indigo-50 text-indigo-600 text-xs font-bold px-3 py-1.5 rounded-lg no-underline hover:bg-indigo-100 transition-all">
+                            Edit
+                        </a>
+                        <a href="{% url 'course_delete' course.pk %}"
+                           class="bg-red-50 text-red-600 text-xs font-bold px-3 py-1.5 rounded-lg no-underline hover:bg-red-100 transition-all">
+                            Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-6 py-10 text-center text-slate-400 text-sm">No courses added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
